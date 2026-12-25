@@ -1,6 +1,6 @@
 # Аудит кода на соответствие PEP 8
 
-Проверялся `adult_model.py`. Инструменты: flake8 с flake8-bugbear, pylint, black, isort, mypy, bandit.
+Проверялся скрипт `adult_model.py`, позже его код перенесён в пакет `src/adult_income`. Инструменты: flake8 с flake8-bugbear, pylint, black, isort, mypy, bandit.
 
 | Проверка | До | После ручной правки | Итог |
 |---|---|---|---|
@@ -30,13 +30,13 @@
 | F1 | 0.6326 | 0.6394 |
 | ROC-AUC | 0.8983 | 0.8993 |
 
-## Как повторить проверку
+## Как проверить текущий код
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -e ".[dev]"
 black . && isort .
 flake8 .
-pylint adult_model.py
-bandit -c pyproject.toml adult_model.py
-mypy adult_model.py
+pylint src tests
+bandit -r src
+mypy src tests
 ```
