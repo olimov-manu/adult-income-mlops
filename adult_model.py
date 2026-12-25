@@ -35,12 +35,12 @@ X = df.values[:, 0:12]
 Y = df.values[:, 12]
 X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size = 0.3, random_state = 100)
 
-dt_clf_gini = DecisionTreeClassifier(criterion = "gini", random_state = 100, max_depth = 8, min_samples_leaf = 5)
+dt_clf_gini = DecisionTreeClassifier(criterion = "entropy", random_state = 100, max_depth = 10, min_samples_leaf = 5)
 dt_clf_gini.fit(X_train, y_train)
 y_pred_gini = dt_clf_gini.predict(X_test)
 acc = accuracy_score(y_test, y_pred_gini)*100
 
-print ("Decision Tree using Gini Index\nAccuracy is ", acc )
+print ("Decision Tree using Entropy\nAccuracy is ", acc )
 print ("F1 is ", f1_score(y_test, y_pred_gini)*100 )
 print ("ROC-AUC is ", round(roc_auc_score(y_test, dt_clf_gini.predict_proba(X_test)[:, 1]), 4))
 
