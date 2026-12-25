@@ -42,7 +42,7 @@ acc = accuracy_score(y_test, y_pred_gini)*100
 
 print ("Decision Tree using Gini Index\nAccuracy is ", acc )
 print ("F1 is ", f1_score(y_test, y_pred_gini)*100 )
-print ("ROC-AUC is ", roc_auc_score(y_test, dt_clf_gini.predict_proba(X_test)[:, 1])*100 )
+print ("ROC-AUC is ", round(roc_auc_score(y_test, dt_clf_gini.predict_proba(X_test)[:, 1]), 4))
 
 with open("model.pkl", "wb") as f:
     model = pickle.dump(dt_clf_gini, f)
