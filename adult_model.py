@@ -1,47 +1,85 @@
+"""Обучение дерева решений на датасете Adult Income."""
+
 import pickle
+from pathlib import Path
 
-import numpy as np
 import pandas as pd
-from sklearn import preprocessing
-from sklearn.model_selection import train_test_split
-from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier
 
-fpath = 'data/raw/adults.csv'
-df_raw = pd.read_csv(fpath)
-df = df_raw.drop(['fnlwgt', 'education_num'], axis=1)
+DATA_PATH = Path("data/raw/adults.csv")
+MODEL_PATH = Path("model.pkl")
+TARGET = "class"
+DROP_COLUMNS = ["fnlwgt", "education_num"]
+CATEGORICAL_COLUMNS = [
+    "workclass",
+    "race",
+    "education",
+    "marital_status",
+    "occupation",
+    "relationship",
+    "sex",
+    "native_country",
+    TARGET,
+]
+MARITAL_STATUS_GROUPS = {
+    "Divorced": "divorced",
+    "Married-AF-spouse": "married",
+    "Married-civ-spouse": "married",
+    "Married-spouse-absent": "married",
+    "Never-married": "not married",
+    "Separated": "not married",
+    "Widowed": "not married",
+}
+RANDOM_STATE = 100
 
-df = df.replace("?", np.nan)
-df = df.apply(lambda x: x.fillna(x.value_counts().index[0]))
 
-df.replace(['Divorced', 'Married-AF-spouse',
-            'Married-civ-spouse', 'Married-spouse-absent',
-            'Never-married', 'Separated', 'Widowed'],
-           ['divorced', 'married', 'married', 'married',
-            'not married', 'not married', 'not married'], inplace=True)
+def load_data(path: Path) -> pd.DataFrame:
+    """Читает CSV; значения в файле начинаются с пробела, а пропуски записаны как «?»."""
+    return pd.read_csv(path, skipinitialspace=True, na_values="?")
 
-category_col = ['workclass', 'race', 'education', 'marital_status', 'occupation',
-                'relationship', 'sex', 'native_country', 'class']
-labelEncoder = preprocessing.LabelEncoder()
 
-mapping_dict = {}
-for col in category_col:
-    df[col] = labelEncoder.fit_transform(df[col])
-    le_name_mapping = dict(zip(labelEncoder.classes_, labelEncoder.transform(labelEncoder.classes_)))
-    mapping_dict[col] = le_name_mapping
+def preprocess(df_raw: pd.DataFrame) -> pd.DataFrame:
+    """Заполняет пропуски модой, укрупняет семейное положение и кодирует категории."""
+    df = df_raw.drop(columns=DROP_COLUMNS)
+    df = df.fillna(df.mode().iloc[0])
+    df["marital_status"] = df["marital_status"].map(MARITAL_STATUS_GROUPS)
+    for column in CATEGORICAL_COLUMNS:
+        df[column] = LabelEncoder().fit_transform(df[column])
+    return df
 
-X = df.values[:, 0:12]
-Y = df.values[:, 12]
-X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.3, random_state=100)
 
-dt_clf_gini = DecisionTreeClassifier(criterion="entropy", random_state=100, max_depth=10, min_samples_leaf=5)
-dt_clf_gini.fit(X_train, y_train)
-y_pred_gini = dt_clf_gini.predict(X_test)
-acc = accuracy_score(y_test, y_pred_gini) * 100
+def train(features: pd.DataFrame, target: pd.Series) -> DecisionTreeClassifier:
+    """Обучает дерево решений."""
+    model = DecisionTreeClassifier(
+        criterion="entropy",
+        random_state=RANDOM_STATE,
+        max_depth=10,
+        min_samples_leaf=5,
+    )
+    model.fit(features, target)
+    return model
 
-print("Decision Tree using Entropy\nAccuracy is ", acc)
-print("F1 is ", f1_score(y_test, y_pred_gini) * 100)
-print("ROC-AUC is ", round(roc_auc_score(y_test, dt_clf_gini.predict_proba(X_test)[:, 1]), 4))
 
-with open("model.pkl", "wb") as f:
-    model = pickle.dump(dt_clf_gini, f)
+def main() -> None:
+    """Запускает весь расчёт: данные, обучение, метрики, сохранение модели."""
+    df = preprocess(load_data(DATA_PATH))
+    x_train, x_test, y_train, y_test = train_test_split(
+        df.drop(columns=TARGET), df[TARGET], test_size=0.3, random_state=RANDOM_STATE
+    )
+    model = train(x_train, y_train)
+    predicted = model.predict(x_test)
+    probability = model.predict_proba(x_test)[:, 1]
+
+    print(f"Accuracy: {accuracy_score(y_test, predicted):.4f}")
+    print(f"F1:       {f1_score(y_test, predicted):.4f}")
+    print(f"ROC-AUC:  {roc_auc_score(y_test, probability):.4f}")
+
+    with MODEL_PATH.open("wb") as file:
+        pickle.dump(model, file)
+
+
+if __name__ == "__main__":
+    main()
