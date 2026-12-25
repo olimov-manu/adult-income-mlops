@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+clearml.conf
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Linter and test caches
+.mypy_cache/
+.pytest_cache/
+.coverage
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated artifacts
+*.pkl
