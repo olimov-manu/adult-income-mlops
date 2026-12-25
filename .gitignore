@@ -31,3 +31,8 @@ Thumbs.db
 
 # Generated artifacts
 *.pkl
+*.joblib
+data/processed/
+models/
+reports/
+.snakemake/

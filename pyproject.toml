@@ -1,3 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adult-income"
+version = "0.1.0"
+description = "Прогноз уровня дохода по датасету Adult"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.1",
+    "joblib>=1.4",
+    "pandas>=2.2",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.5",
+]
+
+[project.optional-dependencies]
+pipeline = ["snakemake>=8.0"]
+dev = [
+    "bandit==1.9.4",
+    "black==26.12.0",
+    "flake8==7.5.0",
+    "flake8-bugbear==26.12.23",
+    "isort==9.0.2",
+    "mypy==2.5.0",
+    "pandas-stubs",
+    "pylint==4.2.1",
+    "pytest>=8.0",
+    "types-PyYAML",
+]
+
+[project.scripts]
+adult-income = "adult_income.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [tool.black]
 line-length = 100
 
@@ -17,6 +56,5 @@ ignore_missing_imports = true
 [tool.pylint.format]
 max-line-length = 100
 
-[tool.bandit]
-# B403: pickle импортируется только для записи собственной модели, чужие файлы не читаются
-skips = ["B403"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
