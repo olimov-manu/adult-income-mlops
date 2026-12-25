@@ -3,7 +3,7 @@ import numpy as np
 from sklearn import preprocessing
 from sklearn.model_selection import train_test_split
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 import pickle, os
 
 fpath = 'data/raw/adults.csv'
@@ -41,6 +41,8 @@ y_pred_gini = dt_clf_gini.predict(X_test)
 acc = accuracy_score(y_test, y_pred_gini)*100
 
 print ("Decision Tree using Gini Index\nAccuracy is ", acc )
+print ("F1 is ", f1_score(y_test, y_pred_gini)*100 )
+print ("ROC-AUC is ", roc_auc_score(y_test, dt_clf_gini.predict_proba(X_test)[:, 1])*100 )
 
 with open("model.pkl", "wb") as f:
     model = pickle.dump(dt_clf_gini, f)
