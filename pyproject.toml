@@ -1,0 +1,22 @@
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.mypy]
+python_version = "3.12"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "joblib.*"]
+ignore_missing_imports = true
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.bandit]
+# B403: pickle импортируется только для записи собственной модели, чужие файлы не читаются
+skips = ["B403"]

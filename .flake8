@@ -1,0 +1,6 @@
+[flake8]
+max-line-length = 100
+# E203 и W503 расходятся со стилем black
+extend-ignore = E203, W503
+extend-select = B
+exclude = .git, .venv, venv, build, dist, .snakemake
